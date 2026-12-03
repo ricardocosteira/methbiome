@@ -5,7 +5,7 @@ rule jasmine:
     output:
         directory(config["results"]["bam_dir"])
     conda:
-        "../envs/main.yaml"
+        "../envs/jasmine.yaml"
     params:
         intermediate_bam_dir=config["results"]["intermediate_bam_dir"]
     log:
