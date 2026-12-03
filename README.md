@@ -50,7 +50,7 @@ You can try methbiome by running the [Google Colab notebook](https://colab.resea
 
 The pipeline was tested using publicly available data for the ZymoBIOMICS D6323 fecal microbiome standard. ONT POD5s available at https://epi2me.nanoporetech.com/zymo_fecal_2025.05/. PacBio BAMs available at https://www.pacb.com/connect/datasets/.
 
-Smaller datasets that can be run on a laptop are available [here](https://drive.google.com/drive/folders/1YiXczjeheY9dg6TtVhGydqKJDlDBXjtT).
+Smaller datasets that can be run on a laptop are available [here](https://drive.google.com/drive/folders/1YiXczjeheY9dg6TtVhGydqKJDlDBXjtT). Expected results for these runs can be found in [test/expected results](test/expected%20results/).
 
 ## II. Environment Dependencies
 
