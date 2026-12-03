@@ -35,7 +35,7 @@ input_files:
 
     dorado:
         archive:
-            path: null # Path to uncompressed database (avoid trailing '/'). If null, the linux-x64 version will be downloaded
+            path: null # Path to uncompressed dorado (avoid trailing '/'). If null, the linux-x64 version will be downloaded
 
 tabix: True # Run tabix? True or False
 
