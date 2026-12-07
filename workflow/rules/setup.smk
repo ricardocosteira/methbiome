@@ -1,6 +1,7 @@
 import platform
 
 rule install_jasmine_if_Linux_x86_64:
+    localrule: True
     output:
         ".snakemake/jasmine.ok"
     conda:
@@ -11,6 +12,7 @@ rule install_jasmine_if_Linux_x86_64:
         "mkdir -p .snakemake && touch {output}"
 
 rule setup:
+    localrule: True
     input:
         config["resources"]["dorado"]["dir"],
         config["resources"]["kraken2_db"]["dir"],
