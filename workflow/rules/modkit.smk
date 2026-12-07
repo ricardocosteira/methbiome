@@ -10,6 +10,7 @@ rule modkit:
     conda:
         "../envs/main.yaml"
     params:
+        threads=config[threads],
         data_type=config["input_files"]["data"]["type"],
         minimum_methylation_likelihood=config["tool_specific_params"]["modkit"]["minimum_methylation_likelihood"]
     log:
@@ -26,7 +27,7 @@ rule modkit:
 
                 if [ '{params.data_type}' == 'PacBio' ]; then
                     explicit_bam="${{input_bam}}_explicit.bam"
-                    modkit modbam update-tags -t "$(getconf _NPROCESSORS_ONLN)" -m explicit $input_bam "$explicit_bam"
+                    modkit modbam update-tags -t "{params.threads}" -m explicit $input_bam "$explicit_bam"
 
                     rm -f "$input_bam" "${{input_bam}}.bai"
                     input_bam="$explicit_bam"
@@ -34,7 +35,7 @@ rule modkit:
 
                 samtools index "$input_bam"
 
-                modkit pileup -t "$(getconf _NPROCESSORS_ONLN)" --filter-threshold '{params.minimum_methylation_likelihood}' --header "$input_bam" "{output}/$filename_without_extension.bed"
+                modkit pileup -t "{params.threads}" --filter-threshold '{params.minimum_methylation_likelihood}' --header "$input_bam" "{output}/$filename_without_extension.bed"
             done
         }} &> '{log}'
         """

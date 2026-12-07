@@ -68,6 +68,8 @@ __variables__:
     sample_logs_dir: ?f"{logs_dir}/{output_name}"
     data_dir: ?this["input_files"]["data"]["dir"]["path"] if this["input_files"]["data"]["dir"]["custom_path"] else f"{resources_dir}/data/" + this["input_files"]["data"]["dir"]["path"]
 
+threads: ${SLURM_CPUS_PER_TASK:-$(getconf _NPROCESSORS_ONLN)}
+
 resources:
     input_validation: ?f"{results_dir}/input_validation.ok"
     dorado:

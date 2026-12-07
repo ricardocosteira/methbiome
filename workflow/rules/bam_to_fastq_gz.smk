@@ -5,6 +5,8 @@ rule bam_to_fastq_gz:
         directory(config["results"]["fastq_gz_dir"])
     conda:
         "../envs/main.yaml"
+    params:
+        threads=config[threads]
     log:
         config["logs"]["bam_to_fastq_gz"]
     shell:
@@ -18,7 +20,7 @@ rule bam_to_fastq_gz:
                 filename_with_extension="$(basename "$uBAM")"
                 filename_without_extension="${{filename_with_extension%.*}}"
                 
-                samtools fastq -@ "$(getconf _NPROCESSORS_ONLN)" "$uBAM" | gzip > "{output}/$filename_without_extension.fastq.gz"
+                samtools fastq -@ "{params.threads}" "$uBAM" | gzip > "{output}/$filename_without_extension.fastq.gz"
             done
         }} &> '{log}'
         """

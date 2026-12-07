@@ -5,6 +5,8 @@ rule sequali:
         directory(config["results"]["qc"]["sequali"]["dir"])
     conda:
         "../envs/main.yaml"
+    params:
+        threads=config[threads]
     log:
         config["logs"]["sequali"]
     shell:
@@ -17,7 +19,7 @@ rule sequali:
 
                 filename_with_extension="$(basename "$uBAM")"
                 filename_without_extension="${{filename_with_extension%.*}}"
-                sequali -t "$(getconf _NPROCESSORS_ONLN)" --html "$filename_without_extension.html" --json "$filename_without_extension.json" "$uBAM" --outdir '{output}'
+                sequali -t "{params.threads}" --html "$filename_without_extension.html" --json "$filename_without_extension.json" "$uBAM" --outdir '{output}'
             done
         }} &> '{log}'
         """

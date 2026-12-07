@@ -7,6 +7,7 @@ rule jasmine:
     conda:
         "../envs/jasmine.yaml"
     params:
+        threads=config[threads],
         intermediate_bam_dir=config["results"]["intermediate_bam_dir"]
     log:
         config["logs"]["jasmine"]
@@ -26,7 +27,7 @@ rule jasmine:
 
                 samtools view -x MM,ML -O BAM -o "$intermediate_bam" "$uBAM"
 
-                jasmine --num-threads "$(getconf _NPROCESSORS_ONLN)" \
+                jasmine --num-threads "{params.threads}" \
                     --keep-kinetics \
                     "$intermediate_bam" \
                     "$basecalled_bam"

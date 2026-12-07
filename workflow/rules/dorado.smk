@@ -5,6 +5,7 @@ rule dorado:
     output:
         directory(config["results"]["bam_dir"])
     params:
+        threads=config[threads],
         dorado_path=config["resources"]["dorado"]["binary_path"],
         intermediate_bam_dir=config["results"]["intermediate_bam_dir"],
         intermediate_bam_path=config["results"]["intermediate_bam_path"],
@@ -39,7 +40,7 @@ rule dorado:
                     --verbose \
                     --output-dir '{params.dorado_invalid_dir}' \
                     --kit-name '{params.mux_barcode_kit}' \
-                    --threads "$(getconf _NPROCESSORS_ONLN)" \
+                    --threads "{params.threads}" \
                     '{params.intermediate_bam_path}'
                 find '{params.dorado_invalid_dir}' -type f -name '*.bam' -not -name '*unclassified*.bam'  -size +'{params.valid_file_size}' -exec mv {{}} '{output}' \\;
             else

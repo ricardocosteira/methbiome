@@ -6,6 +6,7 @@ rule minimap2:
     conda:
         "../envs/main.yaml"
     params:
+        threads=config[threads],
         data_type=config["input_files"]["data"]["type"],
         default_reference_path=config["input"]["default_reference"]["path"],
         reference_map=None if config["input_files"]["minimap2"]["multi_reference_filename"] is None else lambda w: " ".join(f"{k}:{v}" for k, v in config["input_files"]["minimap2"]["multi_reference_filename"].items()),
@@ -44,7 +45,7 @@ rule minimap2:
                 matched_reference_path="$(get_matched_value "$filename_without_extension" '{params.reference_map}' '{params.parent_directory}' '{params.default_reference_path}')"
 
                 samtools fastq -TMM,ML "$uBAM" | \
-                minimap2 "${{extra_args[@]+"${{extra_args[@]}}"}}" -ax "$map_type" -t "$(getconf _NPROCESSORS_ONLN)" -y --secondary=no "$matched_reference_path" - > "{output}/$filename_without_extension.sam"
+                minimap2 "${{extra_args[@]+"${{extra_args[@]}}"}}" -ax "$map_type" -t "{params.threads}" -y --secondary=no "$matched_reference_path" - > "{output}/$filename_without_extension.sam"
             done
         }} &> '{log}'
         """
@@ -57,6 +58,7 @@ rule filter_samtools:
     conda:
         "../envs/main.yaml"
     params:
+        threads=config[threads],
         default_index_path=config["input"]["default_index"]["path"],
         index_map=None if config["input_files"]["minimap2"]["multi_index_filename"] is None else lambda w: " ".join(f"{k}:{v}" for k, v in config["input_files"]["minimap2"]["multi_index_filename"].items()),
         parent_directory=config["input"]["references_dir"],
@@ -92,19 +94,19 @@ rule filter_samtools:
                 fi
 
                 samtools view -h -q "{params.mapping_quality}" -b \
-                    -@ "$(getconf _NPROCESSORS_ONLN)" \
+                    -@ "{params.threads}" \
                     "${{samtools_view_extra_args[@]+"${{samtools_view_extra_args[@]}}"}}" "$sam" |
-                    samtools sort -@ "$(getconf _NPROCESSORS_ONLN)" \
+                    samtools sort -@ "{params.threads}" \
                         -o "{output}/$sort_bam"
 
-                samtools index -@ "$(getconf _NPROCESSORS_ONLN)" \
+                samtools index -@ "{params.threads}" \
                     -o "{output}/$sort_bai" "{output}/$sort_bam"
 
-                samtools flagstat -@ "$(getconf _NPROCESSORS_ONLN)" \
+                samtools flagstat -@ "{params.threads}" \
                     "${{samtools_flagstat_extra_args[@]+"${{samtools_flagstat_extra_args[@]}}"}}" "$sam" \
                     > "{output}/$flagstat"
 
-                samtools flagstat -@ "$(getconf _NPROCESSORS_ONLN)" \
+                samtools flagstat -@ "{params.threads}" \
                     "{output}/$sort_bam" > "{output}/$sort_flagstat"
 
                 samtools coverage "{output}/$sort_bam" > "{output}/$sort_coverage"
