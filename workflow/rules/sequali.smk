@@ -6,7 +6,7 @@ rule sequali:
     conda:
         "../envs/main.yaml"
     params:
-        threads=config[threads]
+        threads=config["threads"]
     log:
         config["logs"]["sequali"]
     shell:

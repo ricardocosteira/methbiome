@@ -7,7 +7,7 @@ rule jasmine:
     conda:
         "../envs/jasmine.yaml"
     params:
-        threads=config[threads],
+        threads=config["threads"],
         intermediate_bam_dir=config["results"]["intermediate_bam_dir"]
     log:
         config["logs"]["jasmine"]

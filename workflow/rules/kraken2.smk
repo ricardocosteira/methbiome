@@ -7,7 +7,7 @@ rule kraken2:
     conda:
         "../envs/main.yaml"
     params:
-        threads=config[threads],
+        threads=config["threads"],
         kraken2_db_dir=config["resources"]["kraken2_db"]["dir"]
     log:
         config["logs"]["kraken2"]

@@ -6,7 +6,7 @@ rule minimap2:
     conda:
         "../envs/main.yaml"
     params:
-        threads=config[threads],
+        threads=config["threads"],
         data_type=config["input_files"]["data"]["type"],
         default_reference_path=config["input"]["default_reference"]["path"],
         reference_map=None if config["input_files"]["minimap2"]["multi_reference_filename"] is None else lambda w: " ".join(f"{k}:{v}" for k, v in config["input_files"]["minimap2"]["multi_reference_filename"].items()),
@@ -58,7 +58,7 @@ rule filter_samtools:
     conda:
         "../envs/main.yaml"
     params:
-        threads=config[threads],
+        threads=config["threads"],
         default_index_path=config["input"]["default_index"]["path"],
         index_map=None if config["input_files"]["minimap2"]["multi_index_filename"] is None else lambda w: " ".join(f"{k}:{v}" for k, v in config["input_files"]["minimap2"]["multi_index_filename"].items()),
         parent_directory=config["input"]["references_dir"],

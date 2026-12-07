@@ -6,7 +6,7 @@ rule bam_to_fastq_gz:
     conda:
         "../envs/main.yaml"
     params:
-        threads=config[threads]
+        threads=config["threads"]
     log:
         config["logs"]["bam_to_fastq_gz"]
     shell:

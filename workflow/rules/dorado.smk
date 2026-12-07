@@ -5,7 +5,7 @@ rule dorado:
     output:
         directory(config["results"]["bam_dir"])
     params:
-        threads=config[threads],
+        threads=config["threads"],
         dorado_path=config["resources"]["dorado"]["binary_path"],
         intermediate_bam_dir=config["results"]["intermediate_bam_dir"],
         intermediate_bam_path=config["results"]["intermediate_bam_path"],

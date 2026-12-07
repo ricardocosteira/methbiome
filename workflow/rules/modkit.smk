@@ -10,7 +10,7 @@ rule modkit:
     conda:
         "../envs/main.yaml"
     params:
-        threads=config[threads],
+        threads=config["threads"],
         data_type=config["input_files"]["data"]["type"],
         minimum_methylation_likelihood=config["tool_specific_params"]["modkit"]["minimum_methylation_likelihood"]
     log:
