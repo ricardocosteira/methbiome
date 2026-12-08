@@ -18,9 +18,9 @@
     - [C. Using a Custom Dorado Build](#c-using-a-custom-dorado-build)
     - [D. Using a Custom Kraken2 Database](#d-using-a-custom-kraken2-database)
   - [III. Set Up](#iii-set-up)
-    - [A. Miniforge](#a-miniforge)
-    - [B. Snakemake](#b-snakemake)
-    - [C. Slurm Plugin](#c-slurm-plugin)
+    - [A. Install Miniforge](#a-install-miniforge)
+    - [B. Install Snakemake](#b-install-snakemake)
+    - [C. Install Slurm Plugin](#c-install-slurm-plugin)
   - [IV. Usage](#iv-usage)
     - [A. Download methbiome](#a-download-methbiome)
     - [B. Configuration](#b-configuration)
@@ -35,14 +35,14 @@
     - [F. Post-run Scripts](#f-post-run-scripts)
       - [1. Combine Sequali Reports into MultiQC](#1-combine-sequali-reports-into-multiqc)
       - [2. Combine MPA Reports](#2-combine-mpa-reports)
-      - [3. Combine Kraken2 Reports into Krona](#3-combine-kraken2-reports-into-krona)
-      - [4. Plot Methylation Over a Region](#4-plot-methylation-over-a-region)
+      - [3. Combine Kraken2 Reports into a Krona Plot](#3-combine-kraken2-reports-into-a-krona-plot)
+      - [4. Plot DNA methylation Over a Region](#4-plot-dna-methylation-over-a-region)
 
 ## I. Demo
 
 ### A. Google Colab Notebook
 
-You can try methbiome by running the [Google Colab notebook](https://colab.research.google.com/drive/15uYQdcTwluXYcr8-edEkCZE-qLVAQ9Lc). Everything is set up for you, and the 'smaller datasets' described below are used.
+You can try <em>methbiome</em> by running the [Google Colab notebook](https://colab.research.google.com/drive/15uYQdcTwluXYcr8-edEkCZE-qLVAQ9Lc). Everything is set up for you, and the 'smaller datasets' described below are used.
 
 ### B. Test Data
 
@@ -79,7 +79,7 @@ Each profile sets the executor, the number of parallel jobs, software deployment
 
 Dorado is not installed with conda. If `input_files.dorado.archive.path` is `null` in your configuration file, the `install_dorado` rule downloads dorado-1.3.1-linux-x64. This happens even for a PacBio run, so set the path to any unpacked Dorado if you do not want that download. A run with `input_files.data.basecalled` set to `true` never calls Dorado either, but it is still provisioned by `snakemake setup`.
 
-For any other platform, download Dorado yourself from [Oxford Nanopore](https://dorado-docs.readthedocs.io/en/latest/), unpack it, and set `input_files.dorado.archive.path` to the unpacked directory. The pipeline expects the binary at `<that directory>/bin/dorado`. For example, on an Apple Silicon Mac:
+For any platform other than SLURM, download Dorado yourself from [Oxford Nanopore](https://dorado-docs.readthedocs.io/en/latest/), unpack it, and set `input_files.dorado.archive.path` to the unpacked directory. The pipeline expects the binary at `<that directory>/bin/dorado`. For example, on an Apple Silicon Mac:
 
 ```yaml
 input_files:
@@ -96,7 +96,7 @@ Any other database can be downloaded separately and used by setting `input_files
 
 ## III. Set Up
 
-You do not have to install any of the tools methbiome uses, as it automatically manages its dependencies.
+You do not have to install any of the tools <em>methbiome</em> uses, as it automatically manages its dependencies.
 
 | Installed by | What |
 | --- | --- |
@@ -106,7 +106,7 @@ You do not have to install any of the tools methbiome uses, as it automatically 
 
 ### A. Install Miniforge
 
-Install [miniforge](https://conda-forge.org/download). It provides the `conda` command needed to install Snakemake and used to build the tool environment.
+Install [miniforge](https://conda-forge.org/download). It provides the `conda` command needed to install Snakemake and it is used to build the tool environment.
 
 ### B. Install Snakemake
 
@@ -170,7 +170,7 @@ To run several samples, write one configuration file per sample. They can all be
 | `tabix` | `true` / `false` | bgzip and index the bedMethyl files. |
 | `output_name` | non-empty string | Names the run's output and log directories. |
 | `tool_specific_params.dorado.min_quality` | integer ≥ 0 | Minimum basecall quality to keep. |
-| `tool_specific_params.dorado.trim` | `--trim all` / `--no-trim` | Whether to trim reads. |
+| `tool_specific_params.dorado.trim` | `--trim all` / `--no-trim` | Whether to trim reads; use `--trim all` if demultiplexing. |
 | `tool_specific_params.dorado.methylation_model` | e.g. `hac,4mC_5mC,6mA` | Models that call modifications. |
 | `tool_specific_params.dorado.demultiplexing` | `true` / `false` | Whether to split reads by barcode. |
 | `tool_specific_params.dorado.mux_barcode_kit` | e.g. `SQK-NBD114-24` | Barcode kit, needed when demultiplexing. |
@@ -180,11 +180,11 @@ To run several samples, write one configuration file per sample. They can all be
 | `tool_specific_params.minimap2.minimum_window_size` | integer / `null` | minimap2 `-w`. |
 | `tool_specific_params.modkit.minimum_methylation_likelihood` | `0` to `1` | modkit `--filter-threshold`. |
 
-The section below those keys in `config/template.yaml` is generated from them. Do not edit it.
+The section below keys above in `config/template.yaml` is generated from them. Do not edit it.
 
 #### 1. Data That Is Already Basecalled
 
-`input_files.data.basecalled` is `false` by default, which means methbiome produces the BAMs itself, with Dorado for an ONT run and with Jasmine for a PacBio run.
+`input_files.data.basecalled` is `false` by default, which means <em>methbiome</em> produces the BAMs itself, with Dorado for an ONT run and with Jasmine for a PacBio run.
 
 When it is `true`, the basecalling step is skipped and the BAM files in `input_files.data.dir.path` are used as input for the downstream rules.
 
@@ -222,22 +222,22 @@ This runs the pipeline up to `rule_name`, meaning every rule `rule_name` depends
 
 ### D. Debugging
 
-If a rule fails, look at the rule's log in `logs/rules/<output_name>/` (and `logs/cluster/` if appropriate). For the input-validation step, methbiome also prints the first ten lines of that log to the terminal whenever it is not empty, so you see unreadable POD5 or BAM files straight away.
+If a rule fails, look at the rule's log in `logs/rules/<output_name>/` (and `logs/cluster/` if appropriate). For the input-validation step, <em>methbiome</em> also prints the first ten lines of that log to the terminal whenever it is not empty, so you see unreadable POD5 or BAM files straight away.
 
 ### E. Outputs
 
-The results from the pipeline are written to `results/<output_name>/`, and the log of each rule to `logs/rules/<output_name>/` (SLURM job logs additionally go to `logs/cluster/`).
+The results from the pipeline are written to `results/<output_name>/`, and the log of each rule to `logs/rules/<output_name>/` (SLURM job logs go to `logs/cluster/`).
 
 | Directory | Contents |
 | --- | --- |
-| `<output_name>_bam/` | Basecalled BAMs with modified-base tags from Dorado (ONT) or basecalled BAMs with kinetic modifications called by Jasmine (PacBio). Not created when `basecalled: true`, because the run's own BAM directory is used instead. |
-| `<output_name>_intermediate_bam/` | PacBio: the input BAMs without their `MM`/`ML` tags, which then fed into Jasmine. ONT: temporary files produced by Dorado. |
+| `<output_name>_bam/` | Basecalled BAMs with modified-base tags from Dorado (ONT) or Jasmine (PacBio). Not created when `basecalled: true`, because the run's own BAM directory is used instead. |
+| `<output_name>_intermediate_bam/` | Temporary files produced by <em>methbiome</em>'s implementation of Dorado and Jasmine. |
 | `<output_name>_bam_invalid/` | Barcodes discarded by Dorado demultiplexing, if enabled. |
 | `<output_name>_fastq_gz/` | Basecalled reads as compressed FASTQ. |
 | `sequali_<output_name>/` | Sequali quality reports, one `.html` and one `.json` per input file. |
-| `kraken2_<output_name>/` | Kraken2 assignments (`.kraken2`), reports (`.kreport2`) and multi-sample-ready reports (`.kreport2.mpa`). |
+| `kraken2_<output_name>/` | Kraken2 read-level assignments (`.kraken2`), Kraken2 aggregated reports (`.kreport2`) and MPA-style reports (`.kreport2.mpa`). |
 | `minimap2_<output_name>_filtered/` | Sorted, quality-filtered BAMs with their indexes, `.flagstat` and `.coverage` files. |
-| `modkit_<output_name>/` | bedMethyl files with per-base modification frequencies. Kept only if `tabix: false`, because it is the input of the next step. |
+| `modkit_<output_name>/` | bedMethyl tables with per-base modification frequencies. Kept only if `tabix: false`, because it is the input of the next step. |
 | `tabix_<output_name>/` | The bedMethyl files from above, bgzipped and indexed (only if `tabix: true`). |
 
 ### F. Post-run Scripts
@@ -265,7 +265,7 @@ Where `<directory1>`, `<directory2>`, ... are directories containing Kraken2 `.m
 ./combine_mpas.sh <directory1> <directory2> <directoryn>
 ```
 
-#### 3. Combine Kraken2 Reports into Krona
+#### 3. Combine Kraken2 Reports into a Krona Plot
 
 Where `<directory1>`, `<directory2>`, ... are directories containing Kraken2 `.kreport2` reports. This produces an interactive `multi-krona.html`:
 
@@ -273,9 +273,9 @@ Where `<directory1>`, `<directory2>`, ... are directories containing Kraken2 `.k
 ./kraken2_to_krona.sh <directory1> <directory2> <directoryn>
 ```
 
-#### 4. Plot Methylation Over a Region
+#### 4. Plot DNA methylation Over a Region
 
-Plots the modification frequency over one region of one bgzipped bedMethyl file, so it needs `tabix: true` in the configuration. The arguments are the `.bed.gz` file, the contig, the zero-based start, the end, an optional sample name (defaults to `Sample`) and the modifications to draw (defaults to all three):
+Plots the modification frequency over one region of one bgzipped bedMethyl file, so it needs `tabix: true` in the configuration. The arguments are the `.bed.gz` file, the sequence ID (e.g. chromosome or contig name), start position, end position, an optional sample name (defaults to `Sample`) and the modifications to draw (defaults to all three):
 
 ```bash
 ./methylation_plot.sh <file.bed.gz> <contig> <start> <end> [sample_name] [--modifications 6mA 5mC 4mC]
