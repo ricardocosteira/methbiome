@@ -5,8 +5,6 @@
 
 ![methbiome diagrams](assets/methbiome.jpg)
 
-<br><br>
-
 ## Table of Contents
 
 - [methbiome](#methbiome)
