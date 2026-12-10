@@ -111,7 +111,7 @@ Install [miniforge](https://conda-forge.org/download). It provides the `conda` c
 
 ### B. Install Snakemake
 
-Install Snakemake v9.27.1:
+Install Snakemake v9.27.0:
 ```bash
 conda create -y \
   -c conda-forge \
