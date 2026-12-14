@@ -5,6 +5,8 @@ rule tabix:
         directory(config["results"]["tabix"]["dir"])
     conda:
         "../envs/main.yaml"
+    params:
+        threads=config["threads"]
     log:
         config["logs"]["tabix"]
     shell:
@@ -13,8 +15,8 @@ rule tabix:
         cp -R '{input}' '{output}'
         for BED in '{output}'/*.bed; do
                 [ -e "$BED" ] || continue
-                bgzip "$BED"
-                tabix "$BED.gz"
+                bgzip -@ "{params.threads}" "$BED"
+                tabix -@ "{params.threads}" "$BED.gz"
             done
         }} &> '{log}'
         """
